@@ -75,7 +75,7 @@ export const TrackpadScreen = () => {
         >
           <ChevronLeft size={24} color="#F1F5F9" />
         </TouchableOpacity>
-        <Text className="text-text-primary text-xl font-bold">Trackpad</Text>
+        <Text className="text-text-primary text-xl font-bold">Pave tactile</Text>
         <View className="w-10" />
       </View>
 
@@ -85,7 +85,7 @@ export const TrackpadScreen = () => {
             <View className="items-center opacity-20">
               <MousePointer2 size={120} color="#F1F5F9" strokeWidth={0.5} />
               <Text className="text-text-primary text-lg font-bold mt-4 uppercase tracking-widest">
-                Touch Area
+                Zone tactile
               </Text>
             </View>
 
@@ -102,7 +102,7 @@ export const TrackpadScreen = () => {
             onPress={() => sendKey('BACK')}
           >
             <ArrowLeft size={24} color="#F1F5F9" />
-            <Text className="text-text-secondary text-[10px] font-bold mt-1 uppercase">Back</Text>
+            <Text className="text-text-secondary text-[10px] font-bold mt-1 uppercase">Retour</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
@@ -110,13 +110,13 @@ export const TrackpadScreen = () => {
             onPress={() => sendKey('DPAD_CENTER')}
           >
             <Text className="text-accent-blue text-xl font-black">OK</Text>
-            <Text className="text-accent-blue text-[10px] font-bold mt-1 uppercase">Enter</Text>
+            <Text className="text-accent-blue text-[10px] font-bold mt-1 uppercase">Entrer</Text>
           </TouchableOpacity>
         </View>
 
         <View className="items-center mb-8">
           <Text className="text-text-muted text-[10px] uppercase font-bold tracking-widest text-center">
-            Swipe to navigate • Tap to click • Two fingers to scroll
+            Glisse pour naviguer • Touche pour valider • Deux doigts pour defiler
           </Text>
         </View>
       </View>

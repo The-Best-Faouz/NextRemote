@@ -15,18 +15,20 @@ import {
 } from 'lucide-react-native';
 import { useAppStore } from '@store/appStore';
 import { useDeviceStore } from '@store/deviceStore';
+import { useHistoryStore } from '@store/historyStore';
 import { NetworkInfo } from 'react-native-network-info';
 
 export const SettingsScreen = () => {
   const navigation = useNavigation<any>();
   const { hapticsEnabled, setHaptics, theme, setTheme } = useAppStore();
   const { devices, clearDevices, removeDevice, updateDevice } = useDeviceStore();
-  const [localIp, setLocalIp] = useState<string>('Unknown');
+  const { history, clearHistory } = useHistoryStore();
+  const [localIp, setLocalIp] = useState<string>('Inconnue');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
 
   useEffect(() => {
-    NetworkInfo.getIPAddress().then(ip => setLocalIp(ip || 'Unknown'));
+    NetworkInfo.getIPAddress().then(ip => setLocalIp(ip || 'Inconnue'));
   }, []);
 
   const handleRename = (id: string, name: string) => {
@@ -76,7 +78,7 @@ export const SettingsScreen = () => {
         >
           <ChevronLeft size={24} color="#F1F5F9" />
         </TouchableOpacity>
-        <Text className="text-text-primary text-2xl font-black">Settings</Text>
+        <Text className="text-text-primary text-2xl font-black">Parametres</Text>
       </View>
 
       <ScrollView className="flex-1 px-6 mt-6" showsVerticalScrollIndicator={false}>
@@ -84,13 +86,13 @@ export const SettingsScreen = () => {
         <SectionHeader title="General" />
         <SettingItem 
           icon={Moon} 
-          title="Dark Mode" 
+          title="Mode sombre" 
           value={theme === 'dark'} 
           onValueChange={(val: boolean) => setTheme(val ? 'dark' : 'light')} 
         />
         <SettingItem 
           icon={Bell} 
-          title="Haptic Feedback" 
+          title="Retour haptique" 
           value={hapticsEnabled} 
           onValueChange={setHaptics} 
         />
@@ -98,15 +100,15 @@ export const SettingsScreen = () => {
         {/* Saved Devices */}
         <View className="mt-8">
           <SectionHeader 
-            title="Saved Devices" 
+            title="Appareils enregistres" 
             rightElement={
               <TouchableOpacity onPress={() => navigation.navigate('Discovery')}>
-                <Text className="text-accent-blue text-xs font-bold">ADD NEW</Text>
+                <Text className="text-accent-blue text-xs font-bold">AJOUTER</Text>
               </TouchableOpacity>
             }
           />
           {devices.length === 0 ? (
-            <Text className="text-text-muted text-center py-4 italic">No devices saved yet.</Text>
+            <Text className="text-text-muted text-center py-4 italic">Aucun appareil enregistre.</Text>
           ) : (
             devices.map(dev => (
               <GlassCard key={dev.id} style={{ marginBottom: 10 }}>
@@ -148,16 +150,46 @@ export const SettingsScreen = () => {
 
         {/* Network */}
         <View className="mt-8">
-          <SectionHeader title="Network" />
+          <SectionHeader 
+            title="Historique des commandes" 
+            rightElement={
+              <TouchableOpacity onPress={clearHistory}>
+                <Text className="text-accent-rouge text-xs font-bold">EFFACER</Text>
+              </TouchableOpacity>
+            }
+          />
+          {history.length === 0 ? (
+            <Text className="text-text-muted text-center py-4 italic">Aucun historique disponible.</Text>
+          ) : (
+            <GlassCard style={{ marginBottom: 20 }}>
+              <View className="p-4">
+                {history.slice(0, 5).map((item) => (
+                  <View key={item.id} className="flex-row justify-between items-center mb-3 border-b border-white/5 pb-2">
+                    <View>
+                      <Text className="text-text-primary text-xs font-bold">{item.command}</Text>
+                      <Text className="text-text-muted text-[8px]">{item.tvName} • {new Date(item.timestamp).toLocaleTimeString()}</Text>
+                    </View>
+                  </View>
+                ))}
+                {history.length > 5 && (
+                  <Text className="text-text-muted text-[10px] text-center mt-2">Affichage des 5 dernières commandes</Text>
+                )}
+              </View>
+            </GlassCard>
+          )}
+        </View>
+
+        <View className="mt-8">
+          <SectionHeader title="Reseau" />
           <SettingItem 
             icon={Wifi} 
-            title="Phone IP" 
+            title="IP du telephone" 
             type="info"
             value={localIp}
           />
           <SettingItem 
             icon={Activity} 
-            title="Auto-reconnect" 
+            title="Reconnexion auto" 
             value={true} 
             onValueChange={() => {}} 
           />
@@ -165,37 +197,37 @@ export const SettingsScreen = () => {
 
         {/* Advanced */}
         <View className="mt-8">
-          <SectionHeader title="Advanced" />
+          <SectionHeader title="Avance" />
           <SettingItem 
             icon={Shield} 
-            title="Privacy Policy" 
+            title="Politique de confidentialite" 
             type="link"
           />
           <SettingItem 
             icon={Info} 
-            title="App Version" 
+            title="Version de l'application" 
             type="info"
             value="1.0.0 (Layer 3)"
           />
         </View>
 
         <View className="mt-8 mb-20">
-          <SectionHeader title="System" />
+          <SectionHeader title="Systeme" />
           <TouchableOpacity 
             className="flex-row items-center p-4 bg-accent-rouge/10 rounded-card border border-accent-rouge/20"
             onPress={() => {
               Alert.alert(
-                "Clear Data",
-                "This will remove all saved devices and preferences. Are you sure?",
+                "Effacer les donnees",
+                "Cela supprimera tous les appareils enregistres et les preferences. Continuer ?",
                 [
-                  { text: "Cancel", style: "cancel" },
-                  { text: "Clear Everything", style: "destructive", onPress: clearDevices }
+                  { text: "Annuler", style: "cancel" },
+                  { text: "Tout effacer", style: "destructive", onPress: clearDevices }
                 ]
               );
             }}
           >
             <Trash2 size={20} color="#EF4444" />
-            <Text className="text-accent-rouge font-bold ml-3">Reset Application Data</Text>
+            <Text className="text-accent-rouge font-bold ml-3">Reinitialiser l'application</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

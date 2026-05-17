@@ -16,7 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '@types';
 import { useAppStore } from '@store/appStore';
-import { Tv } from 'lucide-react-native';
+import { AppLogo } from '@components/ui/AppLogo';
 
 export const SplashScreen = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -79,21 +79,19 @@ export const SplashScreen = () => {
         
         {/* Logo */}
         <Animated.View style={logoStyle} className="mb-6">
-          <View className="w-24 h-24 bg-accent-blue items-center justify-center rounded-card shadow-2xl shadow-accent-blue/50">
-            <Tv size={48} color="white" strokeWidth={2.5} />
-          </View>
+          <AppLogo size={100} />
         </Animated.View>
 
         {/* Text */}
-        <Text className="text-text-primary text-5xl font-black tracking-tighter">
-          WAVO
+        <Text className="text-text-primary text-4xl font-black tracking-tighter">
+          NEXT<Text className="text-accent-blue">REMOTE</Text>
         </Text>
-        <View className="h-1 w-12 bg-accent-blue rounded-full mt-2" />
+        <View className="h-1 w-20 bg-accent-blue rounded-full mt-2" />
       </View>
 
       <View className="absolute bottom-20">
         <Text className="text-text-secondary text-xs uppercase tracking-widest font-bold">
-          Smart Remote Control
+          Télécommande Professionnelle
         </Text>
       </View>
     </View>

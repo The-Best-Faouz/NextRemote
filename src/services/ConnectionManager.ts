@@ -8,11 +8,13 @@ import { AndroidTVDriver } from './drivers/AndroidTVDriver';
 import { SamsungDriver } from './drivers/SamsungDriver';
 import { LGDriver } from './drivers/LGDriver';
 import { HisenseDriver } from './drivers/HisenseDriver';
+import { SimulationDriver } from './drivers/SimulationDriver';
 
 class ConnectionManager {
   private static instance: ConnectionManager;
   private activeDriver: BaseDriver | null = null;
   private activeTvId: string | null = null;
+  private activeTvName: string | null = null;
   private listeners: Set<(status: boolean) => void> = new Set();
 
   private constructor() {}
@@ -34,6 +36,9 @@ class ConnectionManager {
     let driver: BaseDriver | null = null;
 
     switch (tv.brand) {
+      case 'simulation':
+        driver = new SimulationDriver(tv.ip, tv.port, tv.token);
+        break;
       case 'androidtv':
         driver = new AndroidTVDriver(tv.ip, tv.port, tv.token);
         break;
@@ -76,6 +81,7 @@ class ConnectionManager {
       const success = await this.activeDriver.connect();
       if (success) {
         this.activeTvId = tv.id;
+        this.activeTvName = tv.name;
         this.notifyListeners(true);
       }
       return success;
@@ -89,12 +95,21 @@ class ConnectionManager {
       await this.activeDriver.disconnect();
       this.activeDriver = null;
       this.activeTvId = null;
+      this.activeTvName = null;
       this.notifyListeners(false);
     }
   }
 
   public getDriver(): BaseDriver | null {
     return this.activeDriver;
+  }
+
+  public getActiveTvId(): string | null {
+    return this.activeTvId;
+  }
+
+  public getActiveTvName(): string | null {
+    return this.activeTvName;
   }
 
   public isConnected(): boolean {

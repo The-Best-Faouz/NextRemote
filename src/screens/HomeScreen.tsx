@@ -9,6 +9,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '@types';
 import { useDeviceStore } from '@store/deviceStore';
 import { SafeScreen } from '@components/ui/SafeScreen';
+import { AppLogo } from '@components/ui/AppLogo';
 import { TVCard } from '@components/ui/TVCard';
 import { SectionHeader } from '@components/ui/SectionHeader';
 import { GlassCard } from '@components/ui/GlassCard';
@@ -32,9 +33,12 @@ export const HomeScreen = () => {
     <SafeScreen>
       {/* Header */}
       <View className="flex-row items-center justify-between px-6 py-4">
-        <View>
-          <Text className="text-text-muted text-xs font-bold uppercase tracking-widest">Premium</Text>
-          <Text className="text-text-primary text-2xl font-black">WAVO</Text>
+        <View className="flex-row items-center">
+          <AppLogo size={32} />
+          <View className="ml-3">
+            <Text className="text-text-muted text-[8px] font-bold uppercase tracking-widest">Télécommande</Text>
+            <Text className="text-text-primary text-xl font-black">NEXT<Text className="text-accent-blue">REMOTE</Text></Text>
+          </View>
         </View>
         <TouchableOpacity 
           className="w-10 h-10 bg-white/5 rounded-full items-center justify-center border border-white/10"
@@ -45,9 +49,15 @@ export const HomeScreen = () => {
       </View>
 
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
+        {/* Welcome Message */}
+        <View className="mt-4 mb-8">
+          <Text className="text-text-primary text-3xl font-black">Bonjour,</Text>
+          <Text className="text-text-secondary text-sm font-medium mt-1 opacity-70">Gérez vos appareils connectés en un clic.</Text>
+        </View>
+
         {/* Active TV Section */}
-        <View className="mt-6 mb-8">
-          <SectionHeader title="Active Device" />
+        <View className="mb-8">
+          <SectionHeader title="Appareil actif" />
           {activeTv ? (
             <TVCard 
               tv={activeTv} 
@@ -63,8 +73,8 @@ export const HomeScreen = () => {
                 <View className="w-12 h-12 rounded-full bg-white/5 items-center justify-center mb-3">
                   <Plus size={24} color="#94A3B8" />
                 </View>
-                <Text className="text-text-secondary font-medium text-sm">No device connected</Text>
-                <Text className="text-text-muted text-xs mt-1">Tap to scan for TVs</Text>
+                <Text className="text-text-secondary font-medium text-sm">Aucun appareil connecte</Text>
+                <Text className="text-text-muted text-xs mt-1">Touchez pour rechercher des TV</Text>
               </View>
             </GlassCard>
           )}
@@ -73,10 +83,10 @@ export const HomeScreen = () => {
         {/* Quick Launch */}
         <View className="mb-8">
           <SectionHeader 
-            title="Quick Launch" 
+            title="Lancement rapide" 
             rightElement={
               <TouchableOpacity onPress={() => activeTv && navigation.navigate('Apps', { tvId: activeTv.id })}>
-                <Text className="text-accent-blue text-xs font-bold uppercase">View All</Text>
+                <Text className="text-accent-blue text-xs font-bold uppercase">Tout voir</Text>
               </TouchableOpacity>
             }
           />
@@ -101,10 +111,25 @@ export const HomeScreen = () => {
           </View>
         </View>
 
+        {/* NextRemote Tips */}
+        <View className="mb-8">
+          <GlassCard style={{ backgroundColor: '#3B82F610', borderColor: '#3B82F630' }}>
+            <View className="p-4 flex-row items-center">
+              <View className="w-10 h-10 bg-accent-blue/20 rounded-full items-center justify-center mr-4">
+                <Laptop size={18} color="#3B82F6" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-text-primary font-bold text-sm">Conseil NextRemote</Text>
+                <Text className="text-text-secondary text-[11px] mt-1">Activez le Wake-on-LAN dans les réglages de votre TV pour l'allumer à distance.</Text>
+              </View>
+            </View>
+          </GlassCard>
+        </View>
+
         {/* Nearby Devices */}
         {nearbyTv.length > 0 && (
           <View className="mb-20">
-            <SectionHeader title="Nearby" />
+            <SectionHeader title="A proximite" />
             {nearbyTv.map((tv) => (
               <TVCard 
                 key={tv.id} 

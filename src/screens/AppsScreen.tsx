@@ -47,7 +47,7 @@ export const AppsScreen = () => {
         >
           <ChevronLeft size={24} color="#F1F5F9" />
         </TouchableOpacity>
-        <Text className="text-text-primary text-xl font-bold">Installed Apps</Text>
+        <Text className="text-text-primary text-xl font-bold">Applications installees</Text>
         <TouchableOpacity className="w-10 h-10 bg-white/5 rounded-full items-center justify-center border border-white/10">
           <Search size={20} color="#F1F5F9" />
         </TouchableOpacity>
@@ -88,7 +88,7 @@ export const AppsScreen = () => {
         <View className="absolute inset-0 bg-black/60 items-center justify-center">
           <GlassCard style={{ padding: 30 }}>
             <ActivityIndicator size="large" color="#3B82F6" />
-            <Text className="text-text-primary font-bold mt-4">Launching App...</Text>
+            <Text className="text-text-primary font-bold mt-4">Ouverture de l'application...</Text>
           </GlassCard>
         </View>
       )}

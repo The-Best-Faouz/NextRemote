@@ -55,11 +55,11 @@ export const PairingScreen = () => {
         if (success) {
           navigation.navigate('Remote', { tvId });
         } else {
-          setError('Incorrect PIN. Please try again.');
+          setError('Code PIN incorrect. Reessaie.');
         }
       }
     } catch (e) {
-      setError('Connection failed. Please check your TV.');
+      setError('La connexion a echoue. Verifie ton televiseur.');
     } finally {
       setLoading(false);
     }
@@ -76,7 +76,7 @@ export const PairingScreen = () => {
         >
           <ChevronLeft size={24} color="#F1F5F9" />
         </TouchableOpacity>
-        <Text className="text-text-primary text-xl font-bold">Pair Device</Text>
+        <Text className="text-text-primary text-xl font-bold">Associer l'appareil</Text>
       </View>
 
       <View className="flex-1 px-8 justify-center items-center">
@@ -85,10 +85,10 @@ export const PairingScreen = () => {
         </View>
 
         <Text className="text-text-primary text-2xl font-black text-center mb-2">
-          Enter Pairing Code
+          Entrer le code d'association
         </Text>
         <Text className="text-text-secondary text-center mb-10">
-          Please enter the 6-digit code displayed on your {tv.name}.
+          Saisis le code a 6 chiffres affiche sur {tv.name}.
         </Text>
 
         <View className="flex-row justify-between w-full mb-10">
@@ -119,7 +119,7 @@ export const PairingScreen = () => {
             <ActivityIndicator color="white" />
           ) : (
             <Text className="text-white text-lg font-black uppercase tracking-widest">
-              Confirm PIN
+              Confirmer le PIN
             </Text>
           )}
         </TouchableOpacity>

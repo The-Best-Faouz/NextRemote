@@ -59,7 +59,7 @@ export const TVCard: React.FC<TVCardProps> = ({ tv, isActive, onPress }) => {
               className="mt-2 bg-accent-blue/10 px-2 py-1 rounded-pill flex-row items-center"
             >
               <Power size={10} color="#3B82F6" />
-              <Text className="text-accent-blue text-[8px] font-bold ml-1 uppercase">Wake</Text>
+              <Text className="text-accent-blue text-[8px] font-bold ml-1 uppercase">Reveiller</Text>
             </TouchableOpacity>
           )}
         </View>

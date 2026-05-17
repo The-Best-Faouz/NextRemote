@@ -61,35 +61,88 @@ const RadarCircle = ({ delay }: { delay: number }) => {
 
 export const DiscoveryScreen = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-  const { addDevice, devices, setActiveTv } = useDeviceStore();
+  const { addDevice, setActiveTv, setScanning: setGlobalScanning, setError } = useDeviceStore();
   const [scanning, setScanning] = useState(true);
   const [foundDevices, setFoundDevices] = useState<SmartTV[]>([]);
+  const [scanMessage, setScanMessage] = useState('Recherche des Smart TV sur votre Wi-Fi');
 
   useEffect(() => {
     startScan();
+    return () => {
+      NetworkScanner.getInstance().stopScan();
+      setGlobalScanning(false);
+    };
   }, []);
 
   const startScan = async () => {
-    setScanning(true);
-    setFoundDevices([]);
-    
     const scanner = NetworkScanner.getInstance();
-    await scanner.startScan((device) => {
-      setFoundDevices(prev => {
-        if (prev.find(d => d.id === device.id)) return prev;
-        return [...prev, device];
-      });
-      addDevice(device);
-    });
 
-    setTimeout(() => {
+    setScanning(true);
+    setGlobalScanning(true);
+    setFoundDevices([]);
+    setError(null);
+    setScanMessage('Recherche des Smart TV sur votre Wi-Fi');
+
+    try {
+      const count = await scanner.startScan((device) => {
+        setFoundDevices((prev) => {
+          if (prev.find((d) => d.id === device.id)) return prev;
+          setScanMessage('Appareils détectés sur le réseau');
+          return [...prev, device];
+        });
+        addDevice(device);
+      });
+
+      if (count === 0) {
+        setScanMessage('Aucun appareil compatible détecté');
+      } else {
+        setScanMessage(`${count} appareil${count > 1 ? 's' : ''} détecté${count > 1 ? 's' : ''}`);
+      }
+    } catch (error) {
+      console.error('Erreur de scan réseau:', error);
+      setError('Le scan réseau a échoué.');
+      setScanMessage('Le scan réseau a échoué');
+    } finally {
       setScanning(false);
-    }, 4000);
+      setGlobalScanning(false);
+    }
   };
 
   const handleConnect = (tv: SmartTV) => {
     setActiveTv(tv.id);
     navigation.navigate('Remote', { tvId: tv.id });
+  };
+
+  const handleAddDemoDevices = () => {
+    const demoDevices: SmartTV[] = [
+      {
+        id: 'demo-lg',
+        name: 'Salon LG OLED (Démo)',
+        brand: 'simulation',
+        model: 'OLED65CX',
+        ip: '192.168.1.10',
+        status: 'offline',
+        lastSeen: Date.now(),
+        isFavorite: false,
+      },
+      {
+        id: 'demo-hisense',
+        name: 'Chambre Hisense (Démo)',
+        brand: 'simulation',
+        model: 'U8G',
+        ip: '192.168.1.11',
+        status: 'offline',
+        lastSeen: Date.now(),
+        isFavorite: false,
+      }
+    ];
+    
+    demoDevices.forEach(d => addDevice(d));
+    setFoundDevices(prev => {
+      const filtered = prev.filter(p => !p.id.startsWith('demo-'));
+      return [...filtered, ...demoDevices];
+    });
+    setScanMessage('Appareils de démonstration ajoutés');
   };
 
   return (
@@ -102,7 +155,7 @@ export const DiscoveryScreen = () => {
         >
           <ChevronLeft size={24} color="#F1F5F9" />
         </TouchableOpacity>
-        <Text className="text-text-primary text-lg font-bold">Add Device</Text>
+        <Text className="text-text-primary text-lg font-bold">Ajouter un appareil</Text>
         <TouchableOpacity 
           className="w-10 h-10 bg-white/5 rounded-full items-center justify-center border border-white/10"
           onPress={startScan}
@@ -126,18 +179,16 @@ export const DiscoveryScreen = () => {
             <Search size={32} color="white" />
           </View>
           <Text className="text-text-primary font-bold mt-12 text-lg">
-            {scanning ? 'Scanning network...' : foundDevices.length > 0 ? 'Devices Found' : 'No devices found'}
+            {scanning ? 'Analyse du réseau...' : foundDevices.length > 0 ? 'Appareils détectés' : 'Aucun appareil détecté'}
           </Text>
-          {scanning && (
-            <Text className="text-text-muted text-xs mt-2">Searching for Smart TVs in your Wi-Fi</Text>
-          )}
+          <Text className="text-text-muted text-xs mt-2 text-center px-8">{scanMessage}</Text>
         </View>
 
         {/* Results Area */}
         <View className="px-6 pb-20">
           {foundDevices.length > 0 && (
             <>
-              <SectionHeader title="Available Devices" />
+              <SectionHeader title="Appareils disponibles" />
               {foundDevices.map((tv, index) => (
                 <Animated.View 
                   key={tv.id} 
@@ -155,14 +206,24 @@ export const DiscoveryScreen = () => {
           {!scanning && foundDevices.length === 0 && (
             <View className="items-center justify-center py-10">
               <Text className="text-text-secondary text-center px-10">
-                Make sure your Smart TV is turned on and connected to the same Wi-Fi network as your phone.
+                Vérifie que ton téléviseur est allumé, connecté au même Wi‑Fi que ton téléphone et qu’il autorise le contrôle réseau.
               </Text>
-              <TouchableOpacity 
-                className="mt-8 bg-accent-blue/10 border border-accent-blue/20 px-6 py-3 rounded-button"
-                onPress={startScan}
-              >
-                <Text className="text-accent-blue font-bold">Try Again</Text>
-              </TouchableOpacity>
+              
+              <View className="flex-row mt-8 space-x-4">
+                <TouchableOpacity 
+                  className="bg-accent-blue/10 border border-accent-blue/20 px-6 py-3 rounded-button"
+                  onPress={startScan}
+                >
+                  <Text className="text-accent-blue font-bold">Relancer</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  className="bg-white/5 border border-white/10 px-6 py-3 rounded-button"
+                  onPress={handleAddDemoDevices}
+                >
+                  <Text className="text-text-primary font-bold">Mode Démo</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           )}
         </View>

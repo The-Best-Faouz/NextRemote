@@ -1,9 +1,9 @@
 /**
- * Core type definitions for the Wavo application.
+ * Core type definitions for the NextRemote application.
  * Defines the domain models and navigation structures.
  */
 
-export type TVBrand = 'samsung' | 'lg' | 'androidtv' | 'roku' | 'hisense' | 'unknown';
+export type TVBrand = 'samsung' | 'lg' | 'androidtv' | 'roku' | 'hisense' | 'simulation' | 'unknown';
 
 export type TVStatus = 'connected' | 'connecting' | 'offline' | 'pairing' | 'error';
 

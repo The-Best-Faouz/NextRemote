@@ -4,11 +4,13 @@
 import { useState, useEffect } from 'react';
 import ConnectionManager from '@services/ConnectionManager';
 import { useDeviceStore } from '@store/deviceStore';
+import { useHistoryStore } from '@store/historyStore';
 import { SmartTV } from '@types';
 
 export const useDriver = (tvId?: string) => {
   const [isConnected, setIsConnected] = useState(ConnectionManager.isConnected());
   const { devices } = useDeviceStore();
+  const { addEntry } = useHistoryStore();
 
   useEffect(() => {
     const unsubscribe = ConnectionManager.addListener((status) => {
@@ -31,6 +33,11 @@ export const useDriver = (tvId?: string) => {
     const driver = ConnectionManager.getDriver();
     if (driver) {
       driver.sendKey(key);
+      addEntry({
+        tvId: ConnectionManager.getActiveTvId() || 'unknown',
+        tvName: ConnectionManager.getActiveTvName() || 'Unknown TV',
+        command: `Key: ${key}`,
+      });
     }
   };
 
@@ -38,6 +45,11 @@ export const useDriver = (tvId?: string) => {
     const driver = ConnectionManager.getDriver();
     if (driver) {
       driver.launchApp(appId);
+      addEntry({
+        tvId: ConnectionManager.getActiveTvId() || 'unknown',
+        tvName: ConnectionManager.getActiveTvName() || 'Unknown TV',
+        command: `Launch App: ${appId}`,
+      });
     }
   };
 
@@ -45,6 +57,11 @@ export const useDriver = (tvId?: string) => {
     const driver = ConnectionManager.getDriver();
     if (driver) {
       driver.setVolume(level);
+      addEntry({
+        tvId: ConnectionManager.getActiveTvId() || 'unknown',
+        tvName: ConnectionManager.getActiveTvName() || 'Unknown TV',
+        command: `Set Volume: ${level}`,
+      });
     }
   };
 

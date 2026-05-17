@@ -9,6 +9,7 @@ import { useDeviceStore } from '@store/deviceStore';
 import { SafeScreen } from '@components/ui/SafeScreen';
 import { RemoteButton } from '@components/ui/RemoteButton';
 import { useDriver } from '@hooks/useDriver';
+import { AppLogo } from '@components/ui/AppLogo';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
 import { 
   ChevronLeft, 
@@ -76,14 +77,17 @@ export const RemoteScreen = () => {
         </TouchableOpacity>
         
         <View className="items-center">
-          <Text className="text-text-primary font-bold">{tv?.name || 'Remote'}</Text>
+          <View className="flex-row items-center mb-0.5">
+            <AppLogo size={18} />
+            <Text className="text-text-primary font-bold ml-2">{tv?.name || 'NextRemote'}</Text>
+          </View>
           <View className="flex-row items-center">
             <Animated.View 
               style={[statusStyle]}
               className={`w-1.5 h-1.5 rounded-full mr-1.5 ${isConnected ? 'bg-accent-vert' : 'bg-yellow-500'}`} 
             />
             <Text className="text-text-muted text-[10px] uppercase font-bold tracking-widest">
-              {isConnected ? 'Connected' : 'Connecting...'}
+              {isConnected ? 'Connecté' : 'Connexion...'}
             </Text>
           </View>
         </View>
@@ -152,8 +156,8 @@ export const RemoteScreen = () => {
 
         {/* Bottom Utility Row */}
         <View className="flex-row justify-between items-center pb-6">
-          <RemoteButton icon="ArrowLeft" label="BACK" onPress={() => handleKey('BACK')} />
-          <RemoteButton icon="Home" label="HOME" variant="primary" size="lg" onPress={() => handleKey('HOME')} />
+          <RemoteButton icon="ArrowLeft" label="RETOUR" onPress={() => handleKey('BACK')} />
+          <RemoteButton icon="Home" label="ACCUEIL" variant="primary" size="lg" onPress={() => handleKey('HOME')} />
           <RemoteButton icon="Menu" label="MENU" onPress={() => handleKey('MENU')} />
         </View>
       </View>
@@ -162,7 +166,7 @@ export const RemoteScreen = () => {
       <View className="flex-row bg-background-secondary border-t border-white/5 py-4 px-10 justify-between items-center">
          <TouchableOpacity className="items-center">
             <Tv size={24} color="#3B82F6" />
-            <Text className="text-accent-blue text-[10px] font-bold mt-1">Remote</Text>
+            <Text className="text-accent-blue text-[10px] font-bold mt-1">Telecommande</Text>
          </TouchableOpacity>
          <TouchableOpacity className="items-center opacity-40" onPress={() => navigation.navigate('Trackpad', { tvId })}>
             <MousePointer2 size={24} color="#F1F5F9" />
@@ -170,7 +174,7 @@ export const RemoteScreen = () => {
          </TouchableOpacity>
          <TouchableOpacity className="items-center opacity-40" onPress={() => navigation.navigate('Apps', { tvId })}>
             <LayoutGrid size={24} color="#F1F5F9" />
-            <Text className="text-text-primary text-[10px] font-bold mt-1">Apps</Text>
+            <Text className="text-text-primary text-[10px] font-bold mt-1">Applis</Text>
          </TouchableOpacity>
       </View>
     </SafeScreen>

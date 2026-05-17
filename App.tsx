@@ -1,5 +1,5 @@
 /**
- * Wavo Application Entry Point.
+ * NextRemote Application Entry Point.
  * Wraps the app with necessary providers and sets up the root navigation.
  */
 import React from 'react';

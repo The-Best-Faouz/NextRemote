@@ -34,8 +34,8 @@ export const PermissionsScreen = () => {
           navigation.replace('Home');
         } else {
           Alert.alert(
-            "Permissions Required",
-            "Wavo needs location permission to scan your local network for Smart TVs.",
+            "Permissions requises",
+            "NextRemote a besoin de la localisation pour scanner ton reseau local et trouver les Smart TV.",
             [{ text: "OK" }]
           );
         }
@@ -45,7 +45,7 @@ export const PermissionsScreen = () => {
         navigation.replace('Home');
       }
     } catch (error) {
-      console.error("Permission request error:", error);
+      console.error("Erreur de demande de permission :", error);
     } finally {
       setLoading(false);
     }
@@ -73,30 +73,31 @@ export const PermissionsScreen = () => {
             <ShieldCheck size={32} color="#3B82F6" />
           </View>
           <Text className="text-text-primary text-3xl font-black mb-4 leading-tight">
-            Security &{"\n"}Permissions
+            Securite et{"\n"}permissions
           </Text>
           <Text className="text-text-secondary text-base mb-10">
-            To provide a seamless control experience, we need a few permissions.
+            Pour offrir un controle fiable de ta TV, l'application a besoin de quelques autorisations.
           </Text>
 
-          <SectionHeader title="Required Permissions" />
+          <SectionHeader title="Permissions requises" />
           
           <PermissionItem 
             icon={MapPin}
-            title="Location Access"
-            description="Needed by Android to perform Wi-Fi network scanning and discover your TVs."
+            title="Acces a la localisation"
+            description="Necessaire sur Android pour analyser le Wi-Fi local et detecter tes televiseurs."
           />
 
           <PermissionItem 
             icon={Wifi}
-            title="Network State"
-            description="Allows Wavo to communicate with devices on your local Wi-Fi network."
+            title="Etat du reseau"
+            description="Permet a NextRemote de communiquer avec les appareils de ton reseau Wi-Fi local."
+
           />
 
           <PermissionItem 
             icon={Mic}
-            title="Audio Recording"
-            description="Used exclusively for voice commands when you press the microphone button."
+            title="Enregistrement audio"
+            description="Utilise uniquement pour les commandes vocales quand tu appuies sur le micro."
           />
         </View>
       </ScrollView>
@@ -108,13 +109,13 @@ export const PermissionsScreen = () => {
           disabled={loading}
         >
           <Text className="text-white text-lg font-black uppercase tracking-wider mr-2">
-            {loading ? 'Processing...' : 'Allow Permissions'}
+            {loading ? 'Traitement...' : 'Autoriser'}
           </Text>
           {!loading && <ChevronRight size={20} color="white" />}
         </TouchableOpacity>
         
         <Text className="text-text-muted text-[10px] text-center mt-4 px-6">
-          Your privacy is important. No data ever leaves your device or your local network.
+          Tes donnees restent sur ton appareil et sur ton reseau local.
         </Text>
       </View>
     </SafeScreen>

@@ -16,28 +16,29 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '@types';
 import { useAppStore } from '@store/appStore';
 import { SafeScreen } from '@components/ui/SafeScreen';
-import { Wifi, Search, Zap } from 'lucide-react-native';
+import { AppLogo } from '@components/ui/AppLogo';
+import { Wifi, Search, Zap, CheckCircle2 } from 'lucide-react-native';
 
 const { width, height } = Dimensions.get('window');
 
 const SLIDES = [
   {
     id: '1',
-    title: 'Control your TV wirelessly',
-    description: 'Use your smartphone as a professional remote control for all your smart TVs.',
-    icon: <Wifi size={120} color="#3B82F6" strokeWidth={1} />,
+    title: 'Bienvenue sur NextRemote',
+    description: 'La solution professionnelle pour contrôler tous vos écrans depuis votre smartphone.',
+    icon: <AppLogo size={140} />,
   },
   {
     id: '2',
-    title: 'Auto-detects your TVs',
-    description: 'Scanning your network to find all compatible devices instantly.',
-    icon: <Search size={120} color="#06B6D4" strokeWidth={1} />,
+    title: 'Détection Intelligente',
+    description: 'Une analyse profonde de votre réseau local pour identifier instantanément vos Smart TV.',
+    icon: <Search size={100} color="#3B82F6" strokeWidth={1.5} />,
   },
   {
     id: '3',
-    title: 'Full control. Zero delay.',
-    description: 'Experience ultra-responsive controls with haptic feedback and glass UI.',
-    icon: <Zap size={120} color="#22C55E" strokeWidth={1} />,
+    title: 'Performance & Haptique',
+    description: 'Une latence minimale et des retours tactiles pour une expérience utilisateur premium.',
+    icon: <Zap size={100} color="#3B82F6" strokeWidth={1.5} />,
   },
 ];
 
@@ -74,7 +75,7 @@ export const OnboardingScreen = () => {
           className="absolute right-6 top-6 z-10"
           onPress={handleFinish}
         >
-          <Text className="text-text-secondary font-bold">SKIP</Text>
+          <Text className="text-text-secondary font-bold">PASSER</Text>
         </TouchableOpacity>
 
         {/* Slides */}
@@ -121,7 +122,7 @@ export const OnboardingScreen = () => {
             onPress={handleNext}
           >
             <Text className="text-white text-lg font-black uppercase tracking-wider">
-              {activeIndex === SLIDES.length - 1 ? 'Get Started' : 'Next'}
+              {activeIndex === SLIDES.length - 1 ? 'Commencer' : 'Suivant'}
             </Text>
           </TouchableOpacity>
         </View>

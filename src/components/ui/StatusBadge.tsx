@@ -38,13 +38,13 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   const getStatusConfig = () => {
     switch (status) {
       case 'connected':
-        return { label: 'Connected', color: 'bg-accent-vert', textColor: 'text-accent-vert' };
+        return { label: 'Connecte', color: 'bg-accent-vert', textColor: 'text-accent-vert' };
       case 'connecting':
-        return { label: 'Connecting', color: 'bg-yellow-500', textColor: 'text-yellow-500' };
+        return { label: 'Connexion', color: 'bg-yellow-500', textColor: 'text-yellow-500' };
       case 'error':
-        return { label: 'Error', color: 'bg-accent-rouge', textColor: 'text-accent-rouge' };
+        return { label: 'Erreur', color: 'bg-accent-rouge', textColor: 'text-accent-rouge' };
       default:
-        return { label: 'Offline', color: 'bg-text-muted', textColor: 'text-text-muted' };
+        return { label: 'Hors ligne', color: 'bg-text-muted', textColor: 'text-text-muted' };
     }
   };
 
