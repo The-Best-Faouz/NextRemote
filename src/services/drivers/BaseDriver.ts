@@ -9,6 +9,7 @@ export abstract class BaseDriver {
   protected port?: number;
   protected token?: string;
 
+
   constructor(ip: string, port?: number, token?: string) {
     this.ip = ip;
     this.port = port;

@@ -3,7 +3,7 @@
  * Defines the domain models and navigation structures.
  */
 
-export type TVBrand = 'samsung' | 'lg' | 'androidtv' | 'roku' | 'unknown';
+export type TVBrand = 'samsung' | 'lg' | 'androidtv' | 'roku' | 'hisense' | 'unknown';
 
 export type TVStatus = 'connected' | 'connecting' | 'offline' | 'pairing' | 'error';
 

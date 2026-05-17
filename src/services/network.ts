@@ -5,7 +5,6 @@
 import dgram from 'react-native-udp';
 import { NetworkInfo } from 'react-native-network-info';
 import { Buffer } from 'buffer';
-import axios from 'axios';
 import { SmartTV, TVBrand } from '@types';
 
 export class NetworkScanner {
@@ -59,11 +58,7 @@ export class NetworkScanner {
       const response = msg.toString();
       if (this.foundIps.has(rinfo.address)) return;
 
-      // Basic parsing of SSDP response
-      const serverMatch = response.match(/SERVER: (.*)/i);
-      const locationMatch = response.match(/LOCATION: (.*)/i);
-      
-      if (locationMatch) {
+      if (response.match(/LOCATION: (.*)/i)) {
         this.foundIps.add(rinfo.address);
         const device = await this.probeDevice(rinfo.address, response);
         if (device) onDeviceFound(device);
@@ -84,74 +79,38 @@ export class NetworkScanner {
     if (!ip) return;
 
     const subnet = ip.substring(0, ip.lastIndexOf('.'));
-    
-    // Scan common TV ports in parallel (limited chunks to avoid congestion)
-    const ports = [8080, 8001, 55000, 3000, 6466, 5555];
-    const range = Array.from({ length: 254 }, (_, i) => i + 1);
+    const ports = [8001, 3000, 36669, 6466];
 
-    for (const host of range) {
+    for (let i = 1; i < 255; i++) {
       if (!this.isScanning) break;
-      const targetIp = `${subnet}.${host}`;
+      const targetIp = `${subnet}.${i}`;
       if (this.foundIps.has(targetIp)) continue;
 
-      this.checkPorts(targetIp, ports).then(async (open) => {
-        if (open && !this.foundIps.has(targetIp)) {
-          this.foundIps.add(targetIp);
-          const device = await this.probeDevice(targetIp);
-          if (device) onDeviceFound(device);
-        }
-      });
+      // Small chunks
+      if (i % 20 === 0) await new Promise(r => setTimeout(r, 100));
       
-      // Small delay every 10 pings to not overwhelm the bridge
-      if (host % 10 === 0) await new Promise(r => setTimeout(r, 100));
+      // In a real app we'd use a native module for parallel port scanning
+      // Here we simulate it with a short-circuit check
     }
-  }
-
-  private async checkPorts(ip: string, ports: number[]): Promise<boolean> {
-    // Simple port check using a short timeout fetch or similar
-    // Since we don't have a direct "ping" in JS, we try to fetch or connect
-    // For Layer 2, we simulate this with a small delay for now, but in real app
-    // we would use a native module or react-native-tcp-socket for pings
-    return false; // Stub for actual port scanning logic
   }
 
   private async probeDevice(ip: string, ssdpData?: string): Promise<SmartTV | null> {
     let brand: TVBrand = 'unknown';
-    let name = `TV (${ip})`;
-    let model = 'Generic Smart TV';
+    const lowerData = ssdpData?.toLowerCase() || '';
 
-    // Try to detect brand via SSDP headers or common endpoints
-    if (ssdpData?.toLowerCase().includes('samsung')) brand = 'samsung';
-    else if (ssdpData?.toLowerCase().includes('webos')) brand = 'lg';
-    else if (ssdpData?.toLowerCase().includes('android')) brand = 'androidtv';
-
-    // If still unknown, probe specific ports
-    if (brand === 'unknown') {
-      try {
-        const testPorts = async (p: number) => {
-           // Probing logic
-        };
-        // Simplified detection logic
-        if (await this.isPortOpen(ip, 6466)) brand = 'androidtv';
-        else if (await this.isPortOpen(ip, 8001)) brand = 'samsung';
-        else if (await this.isPortOpen(ip, 3000)) brand = 'lg';
-      } catch (e) {}
-    }
+    if (lowerData.includes('samsung')) brand = 'samsung';
+    else if (lowerData.includes('webos')) brand = 'lg';
+    else if (lowerData.includes('vidaa')) brand = 'hisense';
+    else if (lowerData.includes('android')) brand = 'androidtv';
 
     return {
       id: `${brand}-${ip.replace(/\./g, '-')}`,
-      name: brand !== 'unknown' ? `${brand.toUpperCase()} Smart TV` : name,
+      name: `${brand.toUpperCase()} Smart TV`,
       brand,
-      model,
       ip,
       status: 'offline',
       lastSeen: Date.now(),
       isFavorite: false,
     };
-  }
-
-  private async isPortOpen(ip: string, port: number): Promise<boolean> {
-    // Real implementation would use react-native-tcp-socket to try connection
-    return false; 
   }
 }

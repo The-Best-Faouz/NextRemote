@@ -2,11 +2,12 @@
  * Card component for displaying Smart TV information.
  */
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { GlassCard } from './GlassCard';
 import { StatusBadge } from './StatusBadge';
 import { SmartTV } from '@types';
-import { Monitor, Tv, Smartphone } from 'lucide-react-native';
+import { Monitor, Tv, Smartphone, Power } from 'lucide-react-native';
+import { WOLService } from '@services/wol';
 
 interface TVCardProps {
   tv: SmartTV;
@@ -20,6 +21,13 @@ export const TVCard: React.FC<TVCardProps> = ({ tv, isActive, onPress }) => {
       case 'samsung': return <Monitor size={24} color={isActive ? '#3B82F6' : '#94A3B8'} />;
       case 'lg': return <Tv size={24} color={isActive ? '#3B82F6' : '#94A3B8'} />;
       default: return <Smartphone size={24} color={isActive ? '#3B82F6' : '#94A3B8'} />;
+    }
+  };
+
+  const handleWake = (e: any) => {
+    e.stopPropagation();
+    if (tv.mac) {
+      WOLService.wake(tv.mac);
     }
   };
 
@@ -43,7 +51,18 @@ export const TVCard: React.FC<TVCardProps> = ({ tv, isActive, onPress }) => {
             </Text>
           </View>
         </View>
-        <StatusBadge status={tv.status} />
+        <View className="items-end">
+          <StatusBadge status={tv.status} />
+          {tv.status === 'offline' && tv.mac && (
+            <TouchableOpacity 
+              onPress={handleWake}
+              className="mt-2 bg-accent-blue/10 px-2 py-1 rounded-pill flex-row items-center"
+            >
+              <Power size={10} color="#3B82F6" />
+              <Text className="text-accent-blue text-[8px] font-bold ml-1 uppercase">Wake</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
     </GlassCard>
   );

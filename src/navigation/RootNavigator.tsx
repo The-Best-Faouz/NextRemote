@@ -16,6 +16,7 @@ import { SettingsScreen } from '@screens/SettingsScreen';
 import { PairingScreen } from '@screens/PairingScreen';
 import { TrackpadScreen } from '@screens/TrackpadScreen';
 import { AppsScreen } from '@screens/AppsScreen';
+import { MacrosScreen } from '@screens/MacrosScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -39,9 +40,7 @@ export const RootNavigator = () => {
       <Stack.Screen name="Pairing" component={PairingScreen} />
       <Stack.Screen name="Trackpad" component={TrackpadScreen} />
       <Stack.Screen name="Apps" component={AppsScreen} />
-      
-      {/* Layer 3 Screens Placeholders */}
-      <Stack.Screen name="Macros" component={HomeScreen} />
+      <Stack.Screen name="Macros" component={MacrosScreen} />
     </Stack.Navigator>
   );
 };

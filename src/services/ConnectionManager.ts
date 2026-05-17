@@ -5,6 +5,9 @@
 import { SmartTV } from '@types';
 import { BaseDriver } from './drivers/BaseDriver';
 import { AndroidTVDriver } from './drivers/AndroidTVDriver';
+import { SamsungDriver } from './drivers/SamsungDriver';
+import { LGDriver } from './drivers/LGDriver';
+import { HisenseDriver } from './drivers/HisenseDriver';
 
 class ConnectionManager {
   private static instance: ConnectionManager;
@@ -22,36 +25,63 @@ class ConnectionManager {
   }
 
   public async connect(tv: SmartTV): Promise<boolean> {
-    // If same TV already connected, return
     if (this.activeTvId === tv.id && this.activeDriver?.isConnected()) {
       return true;
     }
 
-    // Disconnect previous driver
     await this.disconnect();
 
-    // Instantiate correct driver based on brand
+    let driver: BaseDriver | null = null;
+
     switch (tv.brand) {
       case 'androidtv':
-        this.activeDriver = new AndroidTVDriver(tv.ip, tv.port, tv.token);
+        driver = new AndroidTVDriver(tv.ip, tv.port, tv.token);
         break;
       case 'samsung':
+        driver = new SamsungDriver(tv.ip, tv.port || 8001, tv.token);
+        break;
       case 'lg':
-      case 'roku':
-        // Not supported yet in Layer 2
-        console.error(`${tv.brand} is not supported yet`);
+        driver = new LGDriver(tv.ip, tv.port || 3000, tv.token);
+        break;
+      case 'hisense':
+        driver = new HisenseDriver(tv.ip, tv.port || 36669, tv.token);
+        break;
+      case 'unknown':
+        // Probe logic: try Android TV then Samsung then LG
+        const android = new AndroidTVDriver(tv.ip);
+        if (await android.connect()) {
+           driver = android;
+           break;
+        }
+        
+        const samsung = new SamsungDriver(tv.ip);
+        if (await samsung.connect()) {
+           driver = samsung;
+           break;
+        }
+
+        const lg = new LGDriver(tv.ip);
+        if (await lg.connect()) {
+           driver = lg;
+           break;
+        }
+
         return false;
       default:
-        console.error(`Unknown TV brand: ${tv.brand}`);
         return false;
     }
 
-    const success = await this.activeDriver.connect();
-    if (success) {
-      this.activeTvId = tv.id;
-      this.notifyListeners(true);
+    if (driver) {
+      this.activeDriver = driver;
+      const success = await this.activeDriver.connect();
+      if (success) {
+        this.activeTvId = tv.id;
+        this.notifyListeners(true);
+      }
+      return success;
     }
-    return success;
+    
+    return false;
   }
 
   public async disconnect(): Promise<void> {
