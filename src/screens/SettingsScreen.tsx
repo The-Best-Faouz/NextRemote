@@ -20,7 +20,7 @@ import { NetworkInfo } from 'react-native-network-info';
 
 export const SettingsScreen = () => {
   const navigation = useNavigation<any>();
-  const { hapticsEnabled, setHaptics, theme, setTheme } = useAppStore();
+  const { hapticsEnabled, setHaptics, theme, setTheme, autoDiscoveryEnabled, setAutoDiscovery } = useAppStore();
   const { devices, clearDevices, removeDevice, updateDevice } = useDeviceStore();
   const { history, clearHistory } = useHistoryStore();
   const [localIp, setLocalIp] = useState<string>('Inconnue');
@@ -189,6 +189,13 @@ export const SettingsScreen = () => {
           />
           <SettingItem 
             icon={Activity} 
+            title="Découverte automatique" 
+            subtitle="Configure les appareils pré-détectés"
+            value={autoDiscoveryEnabled} 
+            onValueChange={setAutoDiscovery} 
+          />
+          <SettingItem 
+            icon={RefreshCcw} 
             title="Reconnexion auto" 
             value={true} 
             onValueChange={() => {}} 

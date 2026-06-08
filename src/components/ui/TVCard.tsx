@@ -47,7 +47,7 @@ export const TVCard: React.FC<TVCardProps> = ({ tv, isActive, onPress }) => {
               {tv.name}
             </Text>
             <Text className="text-text-secondary text-xs">
-              {tv.ip} • {tv.brand.toUpperCase()}
+              {tv.ip} • {(tv.id.includes('auto-samsung') ? 'SAMSUNG' : tv.id.includes('auto-lg') ? 'LG' : tv.id.includes('auto-android') ? 'ANDROID TV' : tv.brand.toUpperCase())}
             </Text>
           </View>
         </View>

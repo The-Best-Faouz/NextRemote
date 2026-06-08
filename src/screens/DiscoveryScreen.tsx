@@ -113,36 +113,9 @@ export const DiscoveryScreen = () => {
     navigation.navigate('Remote', { tvId: tv.id });
   };
 
-  const handleAddDemoDevices = () => {
-    const demoDevices: SmartTV[] = [
-      {
-        id: 'demo-lg',
-        name: 'Salon LG OLED (Démo)',
-        brand: 'simulation',
-        model: 'OLED65CX',
-        ip: '192.168.1.10',
-        status: 'offline',
-        lastSeen: Date.now(),
-        isFavorite: false,
-      },
-      {
-        id: 'demo-hisense',
-        name: 'Chambre Hisense (Démo)',
-        brand: 'simulation',
-        model: 'U8G',
-        ip: '192.168.1.11',
-        status: 'offline',
-        lastSeen: Date.now(),
-        isFavorite: false,
-      }
-    ];
-    
-    demoDevices.forEach(d => addDevice(d));
-    setFoundDevices(prev => {
-      const filtered = prev.filter(p => !p.id.startsWith('demo-'));
-      return [...filtered, ...demoDevices];
-    });
-    setScanMessage('Appareils de démonstration ajoutés');
+  const handleManualAdd = () => {
+    // Navigate to manual IP entry (future feature)
+    setScanMessage('Saisie manuelle bientôt disponible');
   };
 
   return (
@@ -206,7 +179,7 @@ export const DiscoveryScreen = () => {
           {!scanning && foundDevices.length === 0 && (
             <View className="items-center justify-center py-10">
               <Text className="text-text-secondary text-center px-10">
-                Vérifie que ton téléviseur est allumé, connecté au même Wi‑Fi que ton téléphone et qu’il autorise le contrôle réseau.
+                Vérifiez que votre téléviseur est allumé, connecté au même Wi‑Fi que votre téléphone et qu’il autorise le contrôle réseau.
               </Text>
               
               <View className="flex-row mt-8 space-x-4">
@@ -219,9 +192,9 @@ export const DiscoveryScreen = () => {
 
                 <TouchableOpacity 
                   className="bg-white/5 border border-white/10 px-6 py-3 rounded-button"
-                  onPress={handleAddDemoDevices}
+                  onPress={handleManualAdd}
                 >
-                  <Text className="text-text-primary font-bold">Mode Démo</Text>
+                  <Text className="text-text-primary font-bold">IP Manuelle</Text>
                 </TouchableOpacity>
               </View>
             </View>

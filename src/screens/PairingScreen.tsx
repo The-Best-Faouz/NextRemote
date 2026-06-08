@@ -9,6 +9,7 @@ import { useDeviceStore } from '@store/deviceStore';
 import { SafeScreen } from '@components/ui/SafeScreen';
 import { GlassCard } from '@components/ui/GlassCard';
 import { AndroidTVDriver } from '@services/drivers/AndroidTVDriver';
+import { SimulationDriver } from '@services/drivers/SimulationDriver';
 import ConnectionManager from '@services/ConnectionManager';
 import { ChevronLeft, Lock } from 'lucide-react-native';
 
@@ -55,11 +56,19 @@ export const PairingScreen = () => {
         if (success) {
           navigation.navigate('Remote', { tvId });
         } else {
-          setError('Code PIN incorrect. Reessaie.');
+          setError('Code PIN incorrect. Réessayez.');
+        }
+      } else if (driver instanceof SimulationDriver) {
+        // Simulate pairing handshake
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        if (pinString === '000000') {
+          navigation.navigate('Remote', { tvId });
+        } else {
+          setError('Code PIN incorrect. Réessayez.');
         }
       }
     } catch (e) {
-      setError('La connexion a echoue. Verifie ton televiseur.');
+      setError('La connexion a échoué. Vérifiez votre téléviseur.');
     } finally {
       setLoading(false);
     }
